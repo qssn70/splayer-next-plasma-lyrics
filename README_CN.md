@@ -1,42 +1,69 @@
-# Music Lyrics — KDE Plasma 6 任务栏歌词
+# splayer-next-plasma-lyrics
 
-在 [mhpsy/kde-splayer-lyrics](https://github.com/mhpsy/kde-splayer-lyrics) 基础上适配的 KDE Plasma 6 歌词小组件。**同时支持 SPlayer-Next 和 LX Music（洛雪音乐）开放 API**。
+[![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+[![KDE Plasma 6](https://img.shields.io/badge/KDE%20Plasma-6.0%2B-1D99F3.svg?style=flat-square&logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
+[![Version](https://img.shields.io/badge/version-1.3.1-informational.svg?style=flat-square)](metadata.json)
 
-**重要：只从播放器的本机 API 获取已加载的歌词。** 小组件不调用 LRCLIB、不通过 MPRIS 获取歌名并搜索歌词，也不向在线歌词服务发送歌曲信息。
+> 适用于 SPlayer-Next 与 LX Music（洛雪音乐）的 KDE Plasma 6 任务栏歌词小组件，支持自动切换与双歌词同屏显示。
 
-## v1.3.0：默认自动切换与双歌词
+[English](README.md)
 
-- **默认自动模式**：同时监测 SPlayer-Next 和 LX Music 的本地 API。只有一个播放器在播放时，只显示该播放器的歌词。
-- **两个播放器同时播放**：任务栏并列增加两个独立歌词位，标记为 `SPlayer` 和 `LX`；各自同步进度、逐字高亮和动画。展开视图也会并列展示两套歌词及各自的播放控制。
-- **暂停或停止**：如果只有一个播放器仍在播放，就只显示正在播放的播放器；如果都没有播放，优先保留最近播放过的已连接播放器。
-- **API 断线**：任意一个可用时仍显示对应歌词；两个 API 都无法访问时，整个小组件隐藏并释放任务栏空间，恢复后自动显示。
-- **手动模式**：在组件设置的 `Selection mode` 中选择 `Manual`，再选 `SPlayer-Next` 或 `LX Music`。手动模式只监测所选播放器，不显示双歌词。
-- 两个播放器分别使用端口 `14558` 与 `23330`。小组件不联网搜索歌词，仍然直接读取各播放器的已加载歌词。
+**Music Lyrics (SPlayer-Next / LX Music)** 是基于 [mhpsy/kde-splayer-lyrics](https://github.com/mhpsy/kde-splayer-lyrics) 适配的 KDE Plasma 6 面板小组件（组件 ID：`org.mhpsy.splayernext.lyrics`）。它在任务栏提供单行实时同步歌词，并支持展开查看多行滚动歌词与播放控制，可独立或同时接入 **SPlayer-Next** 与 **LX Music（洛雪音乐桌面版 2.7+）** 本地开放 API。
 
+## 目录
 
-## 新增 LX Music（v1.2.0）
+- [隐私与安全](#隐私与安全)
+- [背景与特性](#背景与特性)
+- [安装](#安装)
+- [使用说明](#使用说明)
+- [开发与测试](#开发与测试)
+- [更新日志](#更新日志)
+- [维护者](#维护者)
+- [贡献指南](#贡献指南)
+- [许可证](#许可证)
 
-- LX Music 默认端口 `23330`，可单独设置，不影响原 SPlayer-Next 端口 `14558`
-- `GET /status` 获取歌曲名称、播放/暂停状态、进度与速度，官方单位为**秒**；组件转换为毫秒
-- `GET /lyric-all` 直接读取播放器中当前曲目的原文 `lyric`、翻译 `tlyric`、音译 `rlyric` 与逐字歌词 `lxlyric`；如果接口不可用，回退 `GET /lyric`（纯 LRC 文本）
-- 识别普通 LRC 时间标签、多时间标签、`[offset]` 和 LX 的 `<起点毫秒,时长毫秒>歌词` 逐字标签
-- LX 播放控制按其协议发起 GET，例如 `/skip-next`、`/pause`、`/seek?offset=60.000`（seek 单位为秒）
-- LX 无须 WebSocket。暂采用约 900ms 一次的状态校准请求和客户端时间插值；歌词随切歌重新加载，另每 12 秒兜底刷新
+## 隐私与安全
 
-## 原功能不变
+**严格本地化设计——绝不联网搜索歌词：**
 
-- 面板单行歌词、字体颜色和过渡动画、双语与罗马音、展开的多行歌词及播放进度控制
-- SPlayer-Next HTTP API 与可选 WebSocket 保持支持，支持其 LRC/TTML/YRC 等解析后的歌词与逐字时间
-- 作者为 `qssn70`，保留原作者 `mhpsy` 的 MIT 许可证和来源署名
-- 组件 ID 保持 `org.mhpsy.splayernext.lyrics`，升级不需要重新加入面板
+- 所有网络请求仅限本地回环地址（`127.0.0.1`）。
+- 小组件仅直接读取播放器已加载的歌词数据。
+- **不调用** LRCLIB、网易云等任何在线歌词服务，也**不通过** MPRIS 曲目元数据向外部请求歌词。
 
-## 系统要求
+## 背景与特性
 
-- Kubuntu / KDE Plasma 6
-- SPlayer-Next（选择它时），或 LX Music Desktop 2.7.0 及以上（选择洛雪时）
-- Qt 6 WebSockets QML 插件（即使仅选择 LX Music，主 QML 仍会加载相关模块）：Kubuntu 通常是 `qml6-module-qtwebsockets`
+SPlayer-Next 与 LX Music 桌面版都提供了包含翻译、音译以及逐字时间戳的本机 API，而标准 MPRIS 接口无法提供这些信息。本小组件直接对接两者的本机接口，将其自然融入 KDE Plasma 6 面板。
 
-## 安装或升级
+### 核心特性
+
+- **自动双播放器监测**：默认自动检测正在播放的播放器；两个播放器同时播放时，任务栏并列显示 `SPlayer` 与 `LX` 两个独立歌词位。
+- **逐字卡拉OK高亮**：支持 SPlayer-Next 逐字时间与 LX Music `lxlyric`（`<起点毫秒,时长毫秒>`）逐字标签，普通 LRC 自动保持逐行同步。
+- **多语种展示**：面板支持原文、翻译优先、双语（原文 + 翻译）、音译优先四种模式，展开弹窗支持在原文下方显示罗马音/音译。
+- **主题自适应**：自动继承当前 Plasma 面板的浅色/深色 Kirigami 主题色（含逐字富文本高亮色），同时支持用户自定义字体与颜色。
+- **断线自动隐藏**：当所有已启用的播放器 API 均不可达时，小组件自动隐藏并将面板占用宽度折叠为 `0px`，服务恢复后自动重新显示。
+- **平滑时间同步**：结合约 `900ms` 一次的 HTTP 状态校准与约 `65ms` 本地时钟插值；SPlayer-Next 另支持可选 WebSocket 实时事件推送。
+
+### 支持的本地播放器
+
+| 播放器 | 默认端口 | 歌词接口 | 状态接口 | 播放控制 | 传输方式 |
+| --- | ---: | --- | --- | --- | --- |
+| [SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next) | `14558` | `GET /api/lyrics` | `GET /api/now-playing` | `POST /api/{play,pause,prev,next,seek}` | HTTP + 可选 WebSocket（`/ws`） |
+| [LX Music（洛雪音乐）](https://github.com/lyswhut/lx-music-desktop) 2.7+ | `23330` | `GET /lyric-all`（回退 `/lyric`） | `GET /status` | `GET /play`、`/pause`、`/skip-prev`、`/skip-next`、`/seek?offset=<秒>` | HTTP 轮询（无需 WebSocket） |
+
+> **参考文档**：[洛雪音乐开放 API 文档](https://lxmusic.toside.cn/desktop/open-api) · [LX 逐字歌词格式说明](https://lxmusic.toside.cn/desktop/custom-source)
+
+## 安装
+
+### 系统要求
+
+- **KDE Plasma 6.0+** 及 `kpackagetool6`
+- **Qt 6 WebSockets QML 插件**（即使仅使用 LX Music，主 QML 桥接模块仍需加载）：
+  - Kubuntu / Ubuntu / Debian：`qml6-module-qtwebsockets`
+- **Python 3**（供 `install.sh` 在升级时自动修复旧版 `v1.1.0`/`v1.1.1` 缺失的元数据）
+- 至少安装一个受支持的播放器：**SPlayer-Next** 或 **LX Music Desktop 2.7+**
+
+### 全新安装
 
 ```bash
 sudo apt install qml6-module-qtwebsockets
@@ -45,24 +72,48 @@ cd splayer-next-plasma-lyrics
 bash install.sh
 ```
 
-此前已克隆该仓库：在源码目录执行 `git pull && bash install.sh` 即可更新。
+### 原地升级
 
-`install.sh` 会检查旧版的 `KPackageStructure` 元数据并原地升级，不删除旧面板部件或用户配置。若 Plasma 没自动刷新，可重新登录 KDE 会话。
+```bash
+cd splayer-next-plasma-lyrics
+git pull
+bash install.sh
+```
 
-在 KDE 面板中右键 → 添加部件 → 搜索 **Music Lyrics**。右键小组件 → 配置 → **Player** 选择播放器。
+`install.sh` 会保持组件 ID（`org.mhpsy.splayernext.lyrics`）不变，直接原地升级并保留现有面板布局与用户配置；同时会自动修复 `v1.1.0`/`v1.1.1` 遗漏的 `KPackageStructure` 元数据。若升级后 Plasma 未立即重载，重新登录 KDE 会话即可。
 
-### SPlayer-Next
+### 卸载
 
-打开 SPlayer-Next「设置 → 外部 API」，启用 HTTP API，默认端口 `14558`。WebSocket 是可选项，启用时还需打开 WebSocket。
+```bash
+kpackagetool6 -t Plasma/Applet -r org.mhpsy.splayernext.lyrics
+```
+
+## 使用说明
+
+### 1. 添加至任务栏面板
+
+1. 右键点击 KDE Plasma 任务栏面板，选择 **添加部件**。
+2. 搜索 **Music Lyrics**（`Music Lyrics (SPlayer-Next / LX Music)`）并拖入面板。
+3. 右键小组件 → **配置 Music Lyrics...**，按需调整端口、切换模式和外观样式。
+
+### 2. 开启播放器本地 API
+
+#### SPlayer-Next
+
+打开 SPlayer-Next「设置 → 外部 API」，启用 HTTP API（默认端口 `14558`）。如需切歌与歌词实时推送，可同时启用 WebSocket。
+
+验证接口连通性：
 
 ```bash
 curl -s http://127.0.0.1:14558/api/now-playing | python3 -m json.tool
 curl -s http://127.0.0.1:14558/api/lyrics | python3 -m json.tool
 ```
 
-### LX Music（洛雪音乐）
+#### LX Music（洛雪音乐）
 
-打开洛雪音乐桌面版「设置 → 开放 API → 启用开放 API 服务」，默认端口 `23330`；无需打开 WebSocket。
+打开洛雪音乐桌面版「设置 → 开放 API → 启用开放 API 服务」（默认端口 `23330`），无需开启 WebSocket。
+
+验证接口连通性：
 
 ```bash
 curl -s http://127.0.0.1:23330/status | python3 -m json.tool
@@ -70,16 +121,73 @@ curl -s http://127.0.0.1:23330/lyric-all | python3 -m json.tool
 curl -s http://127.0.0.1:23330/lyric
 ```
 
-其中 `/lyric` 返回原始 LRC 文本，不是 JSON。`/lyric-all` 会直接给出原文、翻译、音译和（有时提供）逐字歌词。若播放器当前无歌词，小组件也无法凭空显示歌词；当有歌曲但没有完整歌词时，可以退而显示播放器 `/status` 提供的 `lyricLineText`。
+> 说明：`/lyric` 返回纯 LRC 文本而非 JSON。当歌曲暂无完整歌词时，小组件会回退显示 `/status` 返回的 `lyricLineText`。
 
-## 已知限制
+### 3. 自动切换与双歌词行为
 
-- LX Music 状态目前通过 HTTP 轮询而非官方提供的 SSE 订阅接口，因此切歌检测最多可能延迟约 1 秒
-- 逐字高亮需要 `lxlyric` 或 SPlayer-Next 的逐字时间数据；普通 LRC 只支持逐行同步
-- 图片展示仅支持 QML 可访问的封面地址；私有 Electron 协议可能只显示音符占位
-- 不能在当前构建环境直接执行 Plasma 桌面联调；请在 Kubuntu 上验证实际样式与网络连接
+- **自动模式（默认）**：同时独立监测两个播放器的本地 API。
+  - **仅一个播放中**：任务栏仅显示当前正在播放的播放器歌词。
+  - **两个同时播放**：任务栏以分隔线并列展示 `SPlayer` 与 `LX` 两个独立歌词位，各自同步进度、逐字高亮、过渡动画及中键控制；展开弹窗后也会并列显示两套歌词列表与播放控制。
+  - **均未播放**：优先保留最近活跃的已连接播放器；若无活跃记录，则优先选择已加载曲目的播放器，其次为 SPlayer-Next。
+  - **全部断线**：自动隐藏整个小组件并释放任务栏空间，任意播放器恢复连接后自动显示。
+- **手动模式**：在组件设置中将 `Selection mode` 改为 `Manual`，再选择 `SPlayer-Next` 或 `LX Music`。手动模式下不会轮询未选中的播放器。
 
-## 检查与测试
+### 4. 交互操作
+
+| 位置 | 操作 | 效果 |
+| --- | --- | --- |
+| 面板歌词位 | 左键点击 | 展开 / 收起完整多行歌词弹窗 |
+| 面板歌词位 | 中键点击 | 切换对应播放器的播放 / 暂停 |
+| 面板歌词位 | 鼠标悬停 | 显示当前歌曲名称与歌手提示 |
+| 展开弹窗 | 进度条与按钮 | 拖动跳转播放进度、上一曲、播放/暂停、下一曲 |
+
+### 5. 配置项说明
+
+| 设置项 | 配置键 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| 选择模式 | `selectionMode` | `auto` | `auto`（自动双监测）或 `manual`（手动单选） |
+| 播放器 | `playerSource` | `splayer` | 手动模式下的目标播放器（`splayer` 或 `lx`） |
+| SPlayer 端口 | `apiPort` | `14558` | SPlayer-Next 本地 HTTP/WS 端口（`1024`–`65535`） |
+| LX Music 端口 | `lxApiPort` | `23330` | 洛雪音乐开放 API 本地端口（`1024`–`65535`） |
+| WebSocket 事件 | `useWebSocket` | `true` | 为 SPlayer-Next 启用 WebSocket 即时推送 |
+| 面板歌词模式 | `lyricMode` | `original` | `original`（原文）、`translation`（翻译优先）、`bilingual`（双语）、`romanization`（音译优先） |
+| 弹窗显示音译 | `showRomanInPopup` | `false` | 在展开的多行歌词视图中显示罗马音/音译 |
+| 字体大小 | `fontSize` | `13` | 面板歌词字号，单位 px（`8`–`48`） |
+| 字体族 | `fontFamily` | *（系统默认）* | 自定义字体名称 |
+| 粗体 / 斜体 | `fontBold`, `fontItalic` | `false` | 控制歌词加粗与斜体样式 |
+| 自定义文字颜色 | `useCustomColor`, `fontColor` | `false`, `#ffffff` | 覆盖 Plasma 主题文字颜色（内置 6 种快捷预设色） |
+| 切换动画 | `animationType` | `slide` | 换行动效：`none`、`fade`、`slide`、`slideFade` |
+| 动画时长 | `animationDuration` | `300` | 换行动效持续时间，单位 ms（`50`–`1000`） |
+| 宽度限制 | `minWidth`, `maxWidth` | `150`, `400` | 面板歌词位最小/最大宽度，单位 px（`50`–`600` / `100`–`1200`） |
+| 空闲提示文本 | `idleText` | `♪ Music Lyrics` | 已连接播放器但无曲目播放时的占位文本 |
+
+## 开发与测试
+
+### 目录结构
+
+```text
+.
+├── metadata.json                         # Plasma 6 小组件元数据
+├── install.sh                            # 安装与原地升级脚本
+├── contents/
+│   ├── config/
+│   │   ├── config.qml                    # 配置页入口
+│   │   └── main.xml                      # KConfig 配置定义与默认值
+│   └── ui/
+│       ├── main.qml                      # 根 PlasmoidItem 与双桥接编排
+│       ├── PlayerBridge.qml              # 单播放器 HTTP/WebSocket 桥接与时钟插值
+│       ├── CompactRepresentation.qml     # 任务栏单行歌词与逐字高亮视图
+│       ├── FullRepresentation.qml        # 展开多行歌词与播放控制弹窗
+│       ├── Lyrics.js                     # 歌词模式选取与卡拉OK富文本生成
+│       ├── LxLyrics.js                   # 标准 LRC 与 LX lxlyric 解析器
+│       ├── PlayerSelection.js            # 自动/手动播放器选择逻辑
+│       └── config/ConfigGeneral.qml      # 设置界面
+└── tests/                                # Node.js 单元测试与 Python 静态检查
+```
+
+### 运行测试
+
+无需运行完整的 Plasma 桌面环境即可验证全部 JavaScript 逻辑与包结构约束（需 Node.js 与 Python 3）：
 
 ```bash
 node tests/lyrics.test.cjs
@@ -89,21 +197,49 @@ node tests/lx-api.test.cjs
 node tests/http.test.cjs
 node tests/selection.test.cjs
 node tests/concurrent-api.test.cjs
+node tests/theme-colors.test.cjs
 python3 tests/check_structure.py
 ```
 
-官方文档：[洛雪开放 API](https://lxmusic.toside.cn/desktop/open-api)、[LX 逐字歌词格式](https://lxmusic.toside.cn/desktop/custom-source)。
+> 实际主题渲染样式与播放器本地联调仍建议在真实的 KDE Plasma 6 桌面环境中验证。
 
-## 作者和许可
+### 已知限制
 
-本修改版作者：**qssn70**。
+- LX Music 状态目前采用 HTTP 轮询（约 `900ms`）而非 SSE 订阅，切歌检测可能存在约 1 秒以内延迟。
+- 逐字高亮依赖 SPlayer-Next 逐字时间数据或 LX Music 的 `lxlyric`；纯 LRC 歌词仅支持逐行同步。
+- 专辑封面仅支持 QML `Image` 可访问的地址（`http(s)://`、`file://` 或本地绝对路径）；私有 Electron 协议地址将回退显示音符占位图标。
 
-原小组件项目：[mhpsy/kde-splayer-lyrics](https://github.com/mhpsy/kde-splayer-lyrics)（MIT）。保留原许可证及版权说明；SPlayer-Next、LX Music 为独立上游项目。
+## 更新日志
 
-## v1.3.1：修复深色主题歌词黑字
+### v1.3.1
 
-修复 LX Music 提供逐字歌词（`lxlyric`）时，任务栏深色背景仍显示黑字的问题。
-逐字歌词颜色现在由**实际任务栏歌词视图**读取主题文字色和高亮色，并转换为
-`#RRGGBB` 格式生成富文本，不再由不可见的播放器控制器预先注入颜色。
-原文、翻译、音译及双播放器同时播放时的两个歌词位都能跟随当前 Plasma 主题；
-用户主动设置的自定义文字颜色仍然生效。
+- 修复深色 Plasma 任务栏面板下逐字歌词（特别是 LX Music `lxlyric` 曲目）显示为黑字的问题。
+- 将主题前景色与高亮色解析移至 `CompactRepresentation.qml`，统一编码为 `#RRGGBB` 富文本颜色；原文、翻译、音译及双歌词位均可正确跟随面板主题，同时保留自定义文字颜色优先级。
+
+### v1.3.0
+
+- 新增并默认启用自动双播放器切换模式，内部使用两个完全独立的 `PlayerBridge` 实例。
+- 新增双播放器同时播放时的并列双歌词模式（任务栏 `SPlayer` | `LX` 分栏，展开弹窗并列展示两套歌词与控制）。
+- 保留全部 API 离线时自动隐藏并释放面板空间的行为。
+
+### v1.2.0
+
+- 新增 LX Music Desktop（2.7+）开放 API 原生支持（`/status`、`/lyric-all`、`/lyric` 回退、`lxlyric` 逐字解析与 GET 播放/进度控制），与 SPlayer-Next 独立配置、互不干扰。
+
+## 维护者
+
+- [@qssn70](https://github.com/qssn70)
+
+本项目改编自 [mhpsy/kde-splayer-lyrics](https://github.com/mhpsy/kde-splayer-lyrics)；SPlayer-Next 与 LX Music Desktop 为独立上游项目。
+
+## 贡献指南
+
+欢迎提交 Issue 与 Pull Request！提交前请确保：
+
+1. 遵守严格本地化原则（仅访问 `127.0.0.1`），不引入任何在线歌词检索接口。
+2. 运行 `tests/` 下全部单元测试及 `python3 tests/check_structure.py` 并全部通过。
+3. 涉及 QML 界面或样式修改时，在真实的 KDE Plasma 6 浅色/深色主题下完成验证。
+
+## 许可证
+
+[MIT](LICENSE) © qssn70 及贡献者。完整保留原项目 [mhpsy/kde-splayer-lyrics](https://github.com/mhpsy/kde-splayer-lyrics) 的 MIT 许可证与版权声明。
