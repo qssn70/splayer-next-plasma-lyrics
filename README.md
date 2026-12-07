@@ -7,7 +7,7 @@
 
 > KDE Plasma 6 panel lyrics widget for SPlayer-Next and LX Music Desktop with automatic switching and dual-lyrics mode.
 
-[简体中文](README_CN.md)
+[简体中文](README_CN.md) · [Changelog](CHANGELOG.md)
 
 **Music Lyrics (SPlayer-Next / LX Music)** is a KDE Plasma 6 panel applet (`org.mhpsy.splayernext.lyrics`) adapted from [mhpsy/kde-splayer-lyrics](https://github.com/mhpsy/kde-splayer-lyrics). It renders synchronized single-line lyrics directly on your Plasma panel and expands into a scrollable multi-line lyric view with playback controls—supporting both **SPlayer-Next** and **LX Music Desktop (2.7+)** independently or simultaneously.
 
@@ -18,7 +18,6 @@
 - [Install](#install)
 - [Usage](#usage)
 - [Development](#development)
-- [Changelog](#changelog)
 - [Maintainers](#maintainers)
 - [Contributing](#contributing)
 - [License](#license)
@@ -208,23 +207,6 @@ python3 tests/check_structure.py
 - LX Music status uses HTTP polling (`~900 ms`) rather than SSE, so track-change detection can lag by up to ~1 second.
 - Word-by-word highlighting requires SPlayer-Next word timings or LX Music `lxlyric` data; plain LRC stays line-synchronized.
 - Cover art only renders URLs loadable by QML `Image` (`http(s)://`, `file://`, or absolute paths); private Electron protocol URIs fall back to a music note placeholder.
-
-## Changelog
-
-### v1.3.1
-
-- Fixed karaoke lyrics rendering as black text on dark Plasma panels (especially for LX Music `lxlyric` tracks).
-- Moved theme foreground and highlight color resolution into `CompactRepresentation.qml` using `#RRGGBB` hex encoding so original text, translations, romanization, and dual-player slots all follow the active panel theme while preserving custom color overrides.
-
-### v1.3.0
-
-- Added automatic dual-player selection mode (now default) with two independent `PlayerBridge` instances.
-- Added side-by-side dual-lyrics mode (`SPlayer` | `LX`) on both the panel and expanded popup when both players are playing simultaneously.
-- Preserved auto-hide and zero-width collapse when both APIs are offline.
-
-### v1.2.0
-
-- Added native LX Music Desktop (2.7+) Open API support (`/status`, `/lyric-all`, `/lyric` fallback, `lxlyric` word-level parser, and GET playback/seek controls) alongside SPlayer-Next.
 
 ## Maintainers
 

@@ -7,7 +7,7 @@
 
 > 适用于 SPlayer-Next 与 LX Music（洛雪音乐）的 KDE Plasma 6 任务栏歌词小组件，支持自动切换与双歌词同屏显示。
 
-[English](README.md)
+[English](README.md) · [更新日志](CHANGELOG.md)
 
 **Music Lyrics (SPlayer-Next / LX Music)** 是基于 [mhpsy/kde-splayer-lyrics](https://github.com/mhpsy/kde-splayer-lyrics) 适配的 KDE Plasma 6 面板小组件（组件 ID：`org.mhpsy.splayernext.lyrics`）。它在任务栏提供单行实时同步歌词，并支持展开查看多行滚动歌词与播放控制，可独立或同时接入 **SPlayer-Next** 与 **LX Music（洛雪音乐桌面版 2.7+）** 本地开放 API。
 
@@ -18,7 +18,6 @@
 - [安装](#安装)
 - [使用说明](#使用说明)
 - [开发与测试](#开发与测试)
-- [更新日志](#更新日志)
 - [维护者](#维护者)
 - [贡献指南](#贡献指南)
 - [许可证](#许可证)
@@ -208,23 +207,6 @@ python3 tests/check_structure.py
 - LX Music 状态目前采用 HTTP 轮询（约 `900ms`）而非 SSE 订阅，切歌检测可能存在约 1 秒以内延迟。
 - 逐字高亮依赖 SPlayer-Next 逐字时间数据或 LX Music 的 `lxlyric`；纯 LRC 歌词仅支持逐行同步。
 - 专辑封面仅支持 QML `Image` 可访问的地址（`http(s)://`、`file://` 或本地绝对路径）；私有 Electron 协议地址将回退显示音符占位图标。
-
-## 更新日志
-
-### v1.3.1
-
-- 修复深色 Plasma 任务栏面板下逐字歌词（特别是 LX Music `lxlyric` 曲目）显示为黑字的问题。
-- 将主题前景色与高亮色解析移至 `CompactRepresentation.qml`，统一编码为 `#RRGGBB` 富文本颜色；原文、翻译、音译及双歌词位均可正确跟随面板主题，同时保留自定义文字颜色优先级。
-
-### v1.3.0
-
-- 新增并默认启用自动双播放器切换模式，内部使用两个完全独立的 `PlayerBridge` 实例。
-- 新增双播放器同时播放时的并列双歌词模式（任务栏 `SPlayer` | `LX` 分栏，展开弹窗并列展示两套歌词与控制）。
-- 保留全部 API 离线时自动隐藏并释放面板空间的行为。
-
-### v1.2.0
-
-- 新增 LX Music Desktop（2.7+）开放 API 原生支持（`/status`、`/lyric-all`、`/lyric` 回退、`lxlyric` 逐字解析与 GET 播放/进度控制），与 SPlayer-Next 独立配置、互不干扰。
 
 ## 维护者
 
